@@ -1,0 +1,2 @@
+# jogo-sophia
+não sei
