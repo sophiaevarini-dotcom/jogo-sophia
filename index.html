@@ -1,48 +1,160 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dress World - Volta ao Mundo com Estilo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-jogo" id="app">
+    <!-- Cabeçalho com placar e controles -->
+    <header class="cabecalho">
+      <div class="titulo-area">
+        <h1>Dress World</h1>
+        <span class="subtitulo">Geografia &amp; Estilo</span>
       </div>
-    </div>
 
-    <script src="game.js"></script>
-  </body>
+      <div class="status-jogo">
+        <div class="etiqueta-info" aria-live="polite">
+          País: <strong id="texto-rodada">1 / 10</strong>
+        </div>
+        <div class="etiqueta-info" aria-live="polite">
+          Pontos: <strong id="texto-pontos">0</strong>
+        </div>
+        <button type="button" id="botao-tema" class="botao-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+          Tema
+        </button>
+      </div>
+    </header>
+
+    <!-- Tela inicial antes de começar a viagem -->
+    <section id="tela-inicio" class="cartao-tela ativa">
+      <div class="boas-vindas">
+        <div class="globo-ilustracao" aria-hidden="true">🌍</div>
+        <h2>Pronta para embarcar?</h2>
+        <p>
+          Você vai visitar <strong>10 países diferentes</strong>. Leia a dica sobre o clima e a cultura de cada lugar e escolha a <strong>parte de cima</strong>, a <strong>parte de baixo</strong> e o <strong>acessório/calçado</strong> certos no guarda-roupa!
+        </p>
+        <button type="button" id="botao-comecar" class="botao-principal">
+          Começar Viagem
+        </button>
+      </div>
+    </section>
+
+    <!-- Tela principal do quarto e guarda-roupa -->
+    <section id="tela-jogo" class="cartao-tela" hidden>
+      <!-- Painel da missão geográfica -->
+      <div class="painel-destino">
+        <div class="destino-topo">
+          <span class="badge-continente" id="texto-continente">América do Sul</span>
+          <span class="badge-clima" id="texto-temperatura">28°C • Tropical</span>
+        </div>
+        <h2 id="nome-pais">Brasil</h2>
+        <p id="dica-pais" class="texto-dica">
+          Carregando dica do destino...
+        </p>
+      </div>
+
+      <!-- Área visual: Quarto com janela, espelho da personagem e closet -->
+      <div class="quarto-grid">
+        <!-- Lado esquerdo: Janela e Espelho -->
+        <div class="cenario-quarto">
+          <!-- Janela que muda de cor/clima conforme o país -->
+          <div class="janela-quarto" id="janela-paisagem" data-clima="sol">
+            <div class="ceu-janela">
+              <div class="astro-janela" id="astro-janela"></div>
+              <div class="nuvem-janela" id="nuvem-janela"></div>
+            </div>
+            <div class="chao-janela" id="chao-janela"></div>
+            <div class="grade-janela"></div>
+          </div>
+
+          <!-- Espelho com a personagem vestida -->
+          <div class="espelho-moldura">
+            <div class="espelho-vidro">
+              <div class="personagem" aria-label="Personagem vestida no espelho">
+                <!-- Cabeça e cabelo -->
+                <div class="cabelo-tras"></div>
+                <div class="cabeca">
+                  <div class="franja"></div>
+                  <div class="olhos">
+                    <span class="olho"></span>
+                    <span class="olho"></span>
+                  </div>
+                  <div class="sorriso"></div>
+                </div>
+
+                <!-- Corpo e roupas dinâmicas -->
+                <div class="tronco-area">
+                  <div class="braco esquerdo"></div>
+                  <div id="visual-cima" class="peca-cima estilo-camiseta"></div>
+                  <div class="braco direito"></div>
+                </div>
+
+                <div class="pernas-area">
+                  <div id="visual-baixo" class="peca-baixo estilo-shorts"></div>
+                </div>
+
+                <!-- Acessório / Calçado -->
+                <div id="visual-acessorio" class="peca-acessorio estilo-tenis">
+                  Tênis
+                </div>
+              </div>
+            </div>
+            <span class="legenda-espelho">Seu Look Atual</span>
+          </div>
+        </div>
+
+        <!-- Lado direito: Guarda-roupa com botões -->
+        <div class="guarda-roupa">
+          <div class="prateleira">
+            <h3>1. Parte de cima</h3>
+            <div class="opcoes-grupo" id="grupo-cima" role="group" aria-label="Escolha a parte de cima"></div>
+          </div>
+
+          <div class="prateleira">
+            <h3>2. Parte de baixo</h3>
+            <div class="opcoes-grupo" id="grupo-baixo" role="group" aria-label="Escolha a parte de baixo"></div>
+          </div>
+
+          <div class="prateleira">
+            <h3>3. Calçado ou acessório</h3>
+            <div class="opcoes-grupo" id="grupo-acessorio" role="group" aria-label="Escolha o calçado ou acessório"></div>
+          </div>
+
+          <button type="button" id="botao-confirmar" class="botao-principal">
+            Confirmar Look
+          </button>
+        </div>
+      </div>
+
+      <!-- Caixa de resposta educativa após confirmar -->
+      <div id="painel-feedback" class="painel-feedback" hidden aria-live="polite">
+        <h3 id="titulo-feedback">Resultado</h3>
+        <p id="texto-feedback"></p>
+        <button type="button" id="botao-proximo" class="botao-secundario">
+          Próximo País
+        </button>
+      </div>
+    </section>
+
+    <!-- Tela final de resultados -->
+    <section id="tela-fim" class="cartao-tela" hidden>
+      <div class="resultado-final">
+        <div class="trofeu-ilustracao" aria-hidden="true">🧳</div>
+        <h2 id="titulo-final">Viagem Concluída!</h2>
+        <p class="placar-destaque">
+          Você fez <strong id="pontos-finais">0</strong> de <strong id="pontos-maximos">100</strong> pontos!
+        </p>
+        <p id="mensagem-final" class="texto-dica"></p>
+        <button type="button" id="botao-reiniciar" class="botao-principal">
+          Viajar Novamente
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>

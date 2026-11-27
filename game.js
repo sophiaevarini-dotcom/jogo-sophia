@@ -1,217 +1,52 @@
-/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
-(function () {
-  "use strict";
+// Catálogo de roupas disponíveis no guarda-roupa
+const catalogoRoupas = {
+  cima: [
+    { id: "regata", nome: "Regata leve", classeVisual: "estilo-regata" },
+    { id: "camiseta", nome: "Camiseta", classeVisual: "estilo-camiseta" },
+    { id: "casaco", nome: "Casaco pesado", classeVisual: "estilo-casaco" },
+    { id: "impermeavel", nome: "Capa de chuva", classeVisual: "estilo-impermeavel" },
+    { id: "tunica", nome: "Túnica longa", classeVisual: "estilo-tunica" }
+  ],
+  baixo: [
+    { id: "shorts", nome: "Shorts", classeVisual: "estilo-shorts" },
+    { id: "calca-leve", nome: "Calça leve", classeVisual: "estilo-calca-leve" },
+    { id: "calca-termica", nome: "Calça térmica", classeVisual: "estilo-calca-termica" },
+    { id: "saia-longa", nome: "Saia longa", classeVisual: "estilo-saia-longa" }
+  ],
+  acessorio: [
+    { id: "sandalia", nome: "Sandália", rotulo: "Sandália" },
+    { id: "tenis", nome: "Tênis", rotulo: "Tênis" },
+    { id: "bota-neve", nome: "Bota e gorro", rotulo: "Bota + Gorro" },
+    { id: "lenco-sol", nome: "Lenço e óculos", rotulo: "Lenço + Óculos" },
+    { id: "guarda-chuva", nome: "Galocha e guarda-chuva", rotulo: "Galocha" }
+  ]
+};
 
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
-  };
-
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
-
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
-
-  // 2. Avisa o portal que o jogo carregou.
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
-
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
-  }
-
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
-  }
-
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
-    }
-  }
-
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
-
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
-  }
-
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
-
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
-
-    if (state.round >= CONFIG.rounds) {
-      finish();
-      return;
-    }
-
-    spawnTarget();
-  }
-
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
-
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
-
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
-      },
-      "*"
-    );
-  }
-
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
-
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-  }
-
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    }
-  }
-
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
-    }
-
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
-  var lastHeight = 0;
-
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
-    }
-  });
-
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
-    }
-  });
-
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
-
-  applyTheme(preferredTheme());
-
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
-  });
-
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
-
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
-})();
+// Lista dos 10 países (da dificuldade mais fácil para a mais desafiadora)
+const listaPaises = [
+  {
+    nome: "Brasil (Litoral do Nordeste)",
+    continente: "América do Sul",
+    temperatura: "31°C • Clima Tropical",
+    climaJanela: "sol",
+    dica: "Praias ensolaradas e calor o ano inteiro perto da Linha do Equador. Escolha roupas bem frescas para caminhar na orla!",
+    correto: { cima: "regata", baixo: "shorts", acessorio: "sandalia" },
+    explicacaoAcerto: "Perfeito! Regiões tropicais próximas ao Equador recebem muito sol e calor, pedindo roupas leves e abertas.",
+    explicacaoErro: "No litoral tropical do Brasil faz muito calor. O ideal era usar regata leve, shorts e sandália para não passar calor!"
+  },
+  {
+    nome: "Islândia",
+    continente: "Europa",
+    temperatura: "-4°C • Clima Subpolar",
+    climaJanela: "neve",
+    dica: "Fica bem perto do Círculo Polar Ártico, com vento gelado, neve e geleiras. Você precisa se proteger muito bem do frio!",
+    correto: { cima: "casaco", baixo: "calca-termica", acessorio: "bota-neve" },
+    explicacaoAcerto: "Excelente! Em latitudes altas como a Islândia, o frio é intenso e exige casaco pesado, calça térmica, bota e gorro.",
+    explicacaoErro: "Perto do Ártico as temperaturas ficam abaixo de zero! Você precisava de casaco pesado, calça térmica e bota com gorro."
+  },
+  {
+    nome: "Inglaterra (Londres)",
+    continente: "Europa",
+    temperatura: "13°C • Temperado Oceânico",
+    climaJanela: "chuva",
+    dica: "

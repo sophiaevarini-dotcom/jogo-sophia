@@ -1,16 +1,16 @@
 {
-  "slug": "meu-jogo",
-  "title": "Nome do meu jogo",
-  "author": "Seu nome",
-  "authorClass": "Sua turma",
-  "discipline": "Matemática",
-  "grades": ["6º", "7º"],
-  "tags": ["palavra-chave", "outra-palavra"],
-  "description": "Uma frase curta que explica o que o jogo ensina.",
-  "instructions": "Como jogar, em uma ou duas frases.",
-  "duration": 5,
+  "slug": "dress-world",
+  "title": "Dress World",
+  "author": "Sophia",
+  "authorClass": "8C",
+  "discipline": "Robótica",
+  "grades": ["6º ano", "7º ano", "8º ano", "9º ano"],
+  "tags": ["geografia", "clima", "paises", "cultura", "moda", "guarda-roupa"],
+  "description": "Viaje por 10 países diferentes e escolha no guarda-roupa as roupas e acessórios adequados para o clima e os costumes de cada destino.",
+  "instructions": "Leia a dica de cada país, clique nas opções para escolher a parte de cima, a parte de baixo e o calçado ou acessório no guarda-roupa, e aperte Confirmar Look.",
+  "duration": "3 min",
   "version": "1.0.0",
   "entry": "index.html",
   "cover": "cover.svg",
-  "createdAt": "2026-11-02"
+  "createdAt": "2026-11-27"
 }
